@@ -719,3 +719,52 @@ dd {
 .reviews-list small {
   color: #999;
 }
+
+.return-review-section {
+  display: grid;
+  gap: 10px;
+  border: 2px solid #3e6d64;
+  border-radius: 8px;
+  padding: 14px;
+  background: #f1f8f5;
+}
+
+.return-review-notice {
+  display: grid;
+  gap: 4px;
+}
+
+.return-review-notice strong {
+  color: #24463c;
+  font-size: 14px;
+}
+
+.return-review-notice p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.divider-line {
+  height: 1px;
+  background: #e1e8e3;
+  margin: 4px 0;
+}
+
+.regular-review-section {
+  display: grid;
+  gap: 12px;
+}
+
+.small-text {
+  font-size: 12px;
+  margin: 0;
+}
+
+.return-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #24463c;
+  background: #d4e6dd;
+  border-radius: 4px;
+  padding: 2px 6px;
+}

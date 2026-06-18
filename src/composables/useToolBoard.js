@@ -144,7 +144,8 @@ export function useToolBoard() {
       borrowerName: request.borrowerName,
       purpose: request.purpose,
       contact: request.contact,
-      startedAt: new Date().toISOString().slice(0, 10)
+      startedAt: new Date().toISOString().slice(0, 10),
+      frozenAtStart: tool.autoFlowFrozen
     };
     tool.borrowRequests = tool.borrowRequests.filter((r) => r.id !== requestId);
 
@@ -177,6 +178,7 @@ export function useToolBoard() {
     if (!tool) return;
 
     const listKey = target === 'borrower' ? 'borrowerReviews' : 'ownerReviews';
+    const isReturnReview = target === 'owner' && tool.activeBorrow !== null;
     const hasAnomaly = review.hasAnomaly === true;
 
     tool[listKey].unshift({
@@ -184,65 +186,69 @@ export function useToolBoard() {
       rating: Number(review.rating),
       text: review.text.trim(),
       reviewer: review.reviewer.trim() || '社区居民',
-      hasAnomaly,
+      hasAnomaly: isReturnReview ? hasAnomaly : false,
+      isReturn: isReturnReview,
       createdAt: new Date().toISOString().slice(0, 10)
     });
 
-    if (target === 'owner') {
-      tool.shareCount += 1;
+    if (!isReturnReview) {
+      return;
     }
 
-    if (target === 'owner' && tool.activeBorrow) {
-      if (!tool.autoFlowFrozen) {
-        if (!hasAnomaly) {
-          tool.status = '可借用';
-          tool.notifications.unshift({
-            id: createId('notif'),
-            type: 'success',
-            text: `归还评价已提交，无异常记录，状态自动恢复为「可借用」。`,
-            createdAt: new Date().toISOString().slice(0, 10)
-          });
-        } else {
-          tool.notifications.unshift({
-            id: createId('notif'),
-            type: 'warning',
-            text: `归还评价已提交，存在异常记录，请手动确认状态。`,
-            createdAt: new Date().toISOString().slice(0, 10)
-          });
-        }
-      }
+    tool.shareCount += 1;
 
-      const recentReviews = tool.ownerReviews.slice(0, 3);
-      if (recentReviews.length === 3) {
-        const avg = averageRating(recentReviews);
-        if (avg < 3 && !tool.autoFlowFrozen) {
-          tool.status = '维护中';
-          tool.notifications.unshift({
-            id: createId('notif'),
-            type: 'danger',
-            text: `近3次评价均分（${avg}分）低于3分，已自动标记为「维护中」，请发布者及时检查维护。`,
-            createdAt: new Date().toISOString().slice(0, 10)
-          });
-        } else if (avg < 3 && tool.autoFlowFrozen) {
-          tool.notifications.unshift({
-            id: createId('notif'),
-            type: 'danger',
-            text: `近3次评价均分（${avg}分）低于3分，建议标记为维护中（当前自动流转已冻结）。`,
-            createdAt: new Date().toISOString().slice(0, 10)
-          });
-        }
-      }
-
-      tool.activeBorrow = null;
-      if (tool.autoFlowFrozen) {
-        tool.autoFlowFrozen = false;
+    if (!tool.autoFlowFrozen) {
+      if (!hasAnomaly) {
+        tool.status = '可借用';
         tool.notifications.unshift({
           id: createId('notif'),
-          type: 'info',
-          text: `已完成一次完整借用周期，自动流转规则已恢复。`,
+          type: 'success',
+          text: `归还评价已提交，无异常记录，状态自动恢复为「可借用」。`,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+      } else {
+        tool.notifications.unshift({
+          id: createId('notif'),
+          type: 'warning',
+          text: `归还评价已提交，存在异常记录，请手动确认状态。`,
           createdAt: new Date().toISOString().slice(0, 10)
         });
       }
+    }
+
+    const returnReviews = tool.ownerReviews.filter((r) => r.isReturn);
+    const recentReturns = returnReviews.slice(0, 3);
+    if (recentReturns.length === 3) {
+      const avg = averageRating(recentReturns);
+      if (avg < 3 && !tool.autoFlowFrozen) {
+        tool.status = '维护中';
+        tool.notifications.unshift({
+          id: createId('notif'),
+          type: 'danger',
+          text: `近3次归还评价均分（${avg}分）低于3分，已自动标记为「维护中」，请发布者及时检查维护。`,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+      } else if (avg < 3 && tool.autoFlowFrozen) {
+        tool.notifications.unshift({
+          id: createId('notif'),
+          type: 'danger',
+          text: `近3次归还评价均分（${avg}分）低于3分，建议标记为维护中（当前自动流转已冻结）。`,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+      }
+    }
+
+    const wasFrozenAtStart = tool.activeBorrow.frozenAtStart === true;
+    tool.activeBorrow = null;
+
+    if (tool.autoFlowFrozen && wasFrozenAtStart) {
+      tool.autoFlowFrozen = false;
+      tool.notifications.unshift({
+        id: createId('notif'),
+        type: 'info',
+        text: `已完成一次完整借用周期，自动流转规则已恢复。`,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
     }
   }
 

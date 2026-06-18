@@ -30,8 +30,8 @@ export const INITIAL_TOOLS = [
       { id: 'br-1', rating: 5, text: '沟通准时，工具归还干净。', reviewer: '王建国', createdAt: '2026-05-18' }
     ],
     ownerReviews: [
-      { id: 'or-1', rating: 5, text: '电钻很稳，钻墙效率高。', reviewer: '李女士', createdAt: '2026-05-12' },
-      { id: 'or-2', rating: 4, text: '配件齐全，借还方便。', reviewer: '陈先生', createdAt: '2026-05-30' }
+      { id: 'or-1', rating: 5, text: '电钻很稳，钻墙效率高。', reviewer: '李女士', createdAt: '2026-05-12', hasAnomaly: false, isReturn: true },
+      { id: 'or-2', rating: 4, text: '配件齐全，借还方便。', reviewer: '陈先生', createdAt: '2026-05-30', hasAnomaly: false, isReturn: true }
     ],
     createdAt: '2026-05-01T09:00:00.000Z'
   },
@@ -57,13 +57,14 @@ export const INITIAL_TOOLS = [
       borrowerName: '李先生',
       purpose: '安装窗帘杆',
       contact: '微信 li-home',
-      startedAt: '2026-06-15'
+      startedAt: '2026-06-15',
+      frozenAtStart: false
     },
     notifications: [],
     borrowerReviews: [],
     ownerReviews: [
-      { id: 'or-3', rating: 5, text: '梯子很稳，搬运也方便。', reviewer: '周阿姨', createdAt: '2026-04-20' },
-      { id: 'or-4', rating: 5, text: '邻里共享很省心。', reviewer: '刘先生', createdAt: '2026-05-06' }
+      { id: 'or-3', rating: 5, text: '梯子很稳，搬运也方便。', reviewer: '周阿姨', createdAt: '2026-04-20', hasAnomaly: false, isReturn: true },
+      { id: 'or-4', rating: 5, text: '邻里共享很省心。', reviewer: '刘先生', createdAt: '2026-05-06', hasAnomaly: false, isReturn: true }
     ],
     createdAt: '2026-04-10T14:30:00.000Z'
   },
@@ -82,7 +83,7 @@ export const INITIAL_TOOLS = [
     shareCount: 9,
     borrowerReviews: [],
     ownerReviews: [
-      { id: 'or-5', rating: 4, text: '画面清楚，适合家庭观影。', reviewer: '孙先生', createdAt: '2026-05-25' }
+      { id: 'or-5', rating: 4, text: '画面清楚，适合家庭观影。', reviewer: '孙先生', createdAt: '2026-05-25', hasAnomaly: false, isReturn: true }
     ],
     createdAt: '2026-05-15T19:20:00.000Z'
   }

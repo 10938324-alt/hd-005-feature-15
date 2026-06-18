@@ -165,12 +165,31 @@ function submitBorrowRequest() {
       </div>
 
       <div class="reviews-block">
-        <ReviewForm
-          label="借用者评价工具拥有者"
-          :show-anomaly-option="!!tool.activeBorrow"
-          @submit="submitReview('owner', $event)"
-        />
-        <ReviewForm label="工具拥有者评价借用者" @submit="submitReview('borrower', $event)" />
+        <div v-if="tool.activeBorrow" class="return-review-section">
+          <div class="return-review-notice">
+            <strong>📝 归还确认</strong>
+            <p class="muted">请在工具实际归还后填写，此评价将触发工具状态流转。</p>
+          </div>
+          <ReviewForm
+            label="归还评价（借用者→工具拥有者）"
+            :show-anomaly-option="true"
+            @submit="submitReview('owner', $event)"
+          />
+        </div>
+
+        <div v-if="tool.activeBorrow" class="divider-line"></div>
+
+        <div class="regular-review-section">
+          <div v-if="tool.activeBorrow" class="muted small-text">
+            💡 下方为普通评价区，不会影响工具状态或共享次数
+          </div>
+          <ReviewForm
+            :label="tool.activeBorrow ? '补充评价工具' : '借用者评价工具拥有者'"
+            :show-anomaly-option="false"
+            @submit="submitReview('owner', $event)"
+          />
+          <ReviewForm label="工具拥有者评价借用者" @submit="submitReview('borrower', $event)" />
+        </div>
       </div>
 
       <div class="reviews-list">
@@ -178,6 +197,7 @@ function submitBorrowRequest() {
         <article v-for="review in tool.ownerReviews" :key="review.id">
           <div class="review-header">
             <span>{{ '★'.repeat(review.rating) }}</span>
+            <span v-if="review.isReturn" class="return-tag">✓ 归还</span>
             <span v-if="review.hasAnomaly" class="anomaly-tag">⚠ 异常</span>
           </div>
           <p>{{ review.text }}</p>

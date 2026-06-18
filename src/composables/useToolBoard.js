@@ -178,22 +178,32 @@ export function useToolBoard() {
     if (!tool) return;
 
     const listKey = target === 'borrower' ? 'borrowerReviews' : 'ownerReviews';
-    const isReturnReview = target === 'owner' && tool.activeBorrow !== null;
-    const hasAnomaly = review.hasAnomaly === true;
-
     tool[listKey].unshift({
       id: createId('review'),
       rating: Number(review.rating),
       text: review.text.trim(),
       reviewer: review.reviewer.trim() || '社区居民',
-      hasAnomaly: isReturnReview ? hasAnomaly : false,
-      isReturn: isReturnReview,
+      hasAnomaly: false,
+      isReturn: false,
       createdAt: new Date().toISOString().slice(0, 10)
     });
+  }
 
-    if (!isReturnReview) {
-      return;
-    }
+  function addReturnReview(toolId, review) {
+    const tool = tools.value.find((item) => item.id === toolId);
+    if (!tool || !tool.activeBorrow) return;
+
+    const hasAnomaly = review.hasAnomaly === true;
+
+    tool.ownerReviews.unshift({
+      id: createId('review'),
+      rating: Number(review.rating),
+      text: review.text.trim(),
+      reviewer: review.reviewer.trim() || '社区居民',
+      hasAnomaly,
+      isReturn: true,
+      createdAt: new Date().toISOString().slice(0, 10)
+    });
 
     tool.shareCount += 1;
 
@@ -203,14 +213,14 @@ export function useToolBoard() {
         tool.notifications.unshift({
           id: createId('notif'),
           type: 'success',
-          text: `归还评价已提交，无异常记录，状态自动恢复为「可借用」。`,
+          text: `归还确认已提交，无异常记录，状态自动恢复为「可借用」。`,
           createdAt: new Date().toISOString().slice(0, 10)
         });
       } else {
         tool.notifications.unshift({
           id: createId('notif'),
           type: 'warning',
-          text: `归还评价已提交，存在异常记录，请手动确认状态。`,
+          text: `归还确认已提交，存在异常记录，请手动确认状态。`,
           createdAt: new Date().toISOString().slice(0, 10)
         });
       }
@@ -241,12 +251,19 @@ export function useToolBoard() {
     const wasFrozenAtStart = tool.activeBorrow.frozenAtStart === true;
     tool.activeBorrow = null;
 
-    if (tool.autoFlowFrozen && wasFrozenAtStart) {
+    if (tool.autoFlowFrozen && wasFrozenAtStart && !hasAnomaly) {
       tool.autoFlowFrozen = false;
       tool.notifications.unshift({
         id: createId('notif'),
         type: 'info',
-        text: `已完成一次完整借用周期，自动流转规则已恢复。`,
+        text: `已完成一次完整且无异常的借用周期，自动流转规则已恢复。`,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+    } else if (tool.autoFlowFrozen && wasFrozenAtStart && hasAnomaly) {
+      tool.notifications.unshift({
+        id: createId('notif'),
+        type: 'warning',
+        text: `本次归还存在异常记录，自动流转仍保持冻结，需再完成一次无异常的借用周期后恢复。`,
         createdAt: new Date().toISOString().slice(0, 10)
       });
     }
@@ -279,6 +296,7 @@ export function useToolBoard() {
     addTool,
     updateStatus,
     addReview,
+    addReturnReview,
     requestBorrow,
     approveBorrowRequest,
     rejectBorrowRequest,

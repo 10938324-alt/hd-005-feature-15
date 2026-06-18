@@ -14,6 +14,7 @@ const props = defineProps({
 const emit = defineEmits([
   'status-change',
   'review',
+  'return-review',
   'request-borrow',
   'approve-request',
   'reject-request',
@@ -31,6 +32,10 @@ const borrowForm = reactive({
 
 function submitReview(target, review) {
   emit('review', target, review);
+}
+
+function submitReturnReview(review) {
+  emit('return-review', review);
 }
 
 function submitBorrowRequest() {
@@ -168,12 +173,12 @@ function submitBorrowRequest() {
         <div v-if="tool.activeBorrow" class="return-review-section">
           <div class="return-review-notice">
             <strong>📝 归还确认</strong>
-            <p class="muted">请在工具实际归还后填写，此评价将触发工具状态流转。</p>
+            <p class="muted">请在工具实际归还后填写，此确认将触发工具状态流转。</p>
           </div>
           <ReviewForm
-            label="归还评价（借用者→工具拥有者）"
+            label="归还确认（借用者→工具拥有者）"
             :show-anomaly-option="true"
-            @submit="submitReview('owner', $event)"
+            @submit="submitReturnReview($event)"
           />
         </div>
 
@@ -181,7 +186,7 @@ function submitBorrowRequest() {
 
         <div class="regular-review-section">
           <div v-if="tool.activeBorrow" class="muted small-text">
-            💡 下方为普通评价区，不会影响工具状态或共享次数
+            💡 下方为普通评价区，不会影响工具状态、共享次数或维护判断
           </div>
           <ReviewForm
             :label="tool.activeBorrow ? '补充评价工具' : '借用者评价工具拥有者'"

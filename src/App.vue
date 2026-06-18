@@ -16,6 +16,7 @@ const {
   addTool,
   updateStatus,
   addReview,
+  addReturnReview,
   requestBorrow,
   approveBorrowRequest,
   rejectBorrowRequest,
@@ -27,6 +28,11 @@ const {
 function handleReview(target, review) {
   if (!selectedTool.value) return;
   addReview(selectedTool.value.id, target, review);
+}
+
+function handleReturnReview(review) {
+  if (!selectedTool.value) return;
+  addReturnReview(selectedTool.value.id, review);
 }
 
 function handleRequestBorrow(borrowerInfo) {
@@ -99,6 +105,7 @@ function handleStatusChange(status) {
         :tool="selectedTool"
         @status-change="handleStatusChange"
         @review="handleReview"
+        @return-review="handleReturnReview"
         @request-borrow="handleRequestBorrow"
         @approve-request="handleApproveRequest"
         @reject-request="handleRejectRequest"

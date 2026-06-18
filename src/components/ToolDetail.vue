@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
 import { TOOL_STATUSES } from '../constants/toolOptions';
 import { averageRating, favorableRate } from '../utils/ratings';
 import ReviewForm from './ReviewForm.vue';
@@ -11,13 +11,38 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['status-change', 'review']);
+const emit = defineEmits([
+  'status-change',
+  'review',
+  'request-borrow',
+  'approve-request',
+  'reject-request',
+  'clear-notification'
+]);
 
 const ownerAverage = computed(() => (props.tool ? averageRating(props.tool.ownerReviews) : 0));
 const ownerGoodRate = computed(() => (props.tool ? favorableRate(props.tool.ownerReviews) : 0));
 
+const borrowForm = reactive({
+  borrowerName: '',
+  purpose: '',
+  contact: ''
+});
+
 function submitReview(target, review) {
   emit('review', target, review);
+}
+
+function submitBorrowRequest() {
+  if (!borrowForm.purpose.trim()) return;
+  emit('request-borrow', {
+    borrowerName: borrowForm.borrowerName,
+    purpose: borrowForm.purpose,
+    contact: borrowForm.contact
+  });
+  borrowForm.borrowerName = '';
+  borrowForm.purpose = '';
+  borrowForm.contact = '';
 }
 </script>
 
@@ -34,9 +59,71 @@ function submitReview(target, review) {
           <p>{{ tool.category }} · {{ tool.condition }}</p>
           <h2>{{ tool.name }}</h2>
         </div>
-        <select :value="tool.status" @change="emit('status-change', $event.target.value)">
-          <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
-        </select>
+        <div class="status-wrapper">
+          <select :value="tool.status" @change="emit('status-change', $event.target.value)">
+            <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
+          </select>
+          <span v-if="tool.autoFlowFrozen" class="frozen-badge" title="自动流转已冻结，完成一次借用周期后恢复">⛔ 已冻结</span>
+        </div>
+      </div>
+
+      <div v-if="tool.notifications && tool.notifications.length" class="notifications-block">
+        <div class="notifications-header">
+          <strong>状态提醒</strong>
+        </div>
+        <div
+          v-for="notif in tool.notifications"
+          :key="notif.id"
+          class="notification-item"
+          :class="`notif-${notif.type}`"
+        >
+          <span class="notif-text">{{ notif.text }}</span>
+          <button class="notif-close" type="button" title="关闭提醒" @click="emit('clear-notification', notif.id)">×</button>
+        </div>
+      </div>
+
+      <div v-if="tool.activeBorrow" class="active-borrow-block">
+        <h4>📌 借用中</h4>
+        <div class="borrow-info">
+          <div><span>借用者：</span><strong>{{ tool.activeBorrow.borrowerName }}</strong></div>
+          <div><span>用途：</span>{{ tool.activeBorrow.purpose }}</div>
+          <div><span>联系方式：</span>{{ tool.activeBorrow.contact }}</div>
+          <div><span>借出日期：</span>{{ tool.activeBorrow.startedAt }}</div>
+        </div>
+      </div>
+
+      <div v-if="tool.status === '可借用'" class="borrow-request-block">
+        <h4>🙋 申请借用</h4>
+        <form class="borrow-form" @submit.prevent="submitBorrowRequest">
+          <label>
+            姓名
+            <input v-model="borrowForm.borrowerName" placeholder="您的姓名或昵称" />
+          </label>
+          <label>
+            用途
+            <input v-model="borrowForm.purpose" required placeholder="简要说明使用用途" />
+          </label>
+          <label>
+            联系方式
+            <input v-model="borrowForm.contact" placeholder="手机号或微信" />
+          </label>
+          <button class="primary-button" type="submit">提交申请</button>
+        </form>
+      </div>
+
+      <div v-if="tool.borrowRequests && tool.borrowRequests.length" class="pending-requests-block">
+        <h4>⏳ 待处理申请（{{ tool.borrowRequests.length }}）</h4>
+        <div v-for="req in tool.borrowRequests" :key="req.id" class="request-item">
+          <div class="request-info">
+            <div><strong>{{ req.borrowerName }}</strong> · {{ req.createdAt }}</div>
+            <div class="muted">用途：{{ req.purpose }}</div>
+            <div class="muted">联系：{{ req.contact }}</div>
+          </div>
+          <div class="request-actions">
+            <button class="primary-button small" type="button" @click="emit('approve-request', req.id)">同意</button>
+            <button class="ghost-button small" type="button" @click="emit('reject-request', req.id)">拒绝</button>
+          </div>
+        </div>
       </div>
 
       <dl class="detail-grid">
@@ -78,14 +165,21 @@ function submitReview(target, review) {
       </div>
 
       <div class="reviews-block">
-        <ReviewForm label="借用者评价工具拥有者" @submit="submitReview('owner', $event)" />
+        <ReviewForm
+          label="借用者评价工具拥有者"
+          :show-anomaly-option="!!tool.activeBorrow"
+          @submit="submitReview('owner', $event)"
+        />
         <ReviewForm label="工具拥有者评价借用者" @submit="submitReview('borrower', $event)" />
       </div>
 
       <div class="reviews-list">
         <h3>工具评价</h3>
         <article v-for="review in tool.ownerReviews" :key="review.id">
-          <span>{{ '★'.repeat(review.rating) }}</span>
+          <div class="review-header">
+            <span>{{ '★'.repeat(review.rating) }}</span>
+            <span v-if="review.hasAnomaly" class="anomaly-tag">⚠ 异常</span>
+          </div>
           <p>{{ review.text }}</p>
           <small>{{ review.reviewer }} · {{ review.createdAt }}</small>
         </article>

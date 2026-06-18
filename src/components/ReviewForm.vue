@@ -5,6 +5,10 @@ defineProps({
   label: {
     type: String,
     required: true
+  },
+  showAnomalyOption: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -13,7 +17,8 @@ const emit = defineEmits(['submit']);
 const form = reactive({
   rating: 5,
   reviewer: '',
-  text: ''
+  text: '',
+  hasAnomaly: false
 });
 
 function submitReview() {
@@ -22,12 +27,14 @@ function submitReview() {
   emit('submit', {
     rating: form.rating,
     reviewer: form.reviewer,
-    text: form.text
+    text: form.text,
+    hasAnomaly: form.hasAnomaly
   });
 
   form.rating = 5;
   form.reviewer = '';
   form.text = '';
+  form.hasAnomaly = false;
 }
 </script>
 
@@ -47,6 +54,12 @@ function submitReview() {
       </label>
     </div>
     <textarea v-model="form.text" required rows="3" placeholder="写下借用体验或归还情况"></textarea>
+    <div v-if="showAnomalyOption" class="anomaly-check">
+      <label>
+        <input type="checkbox" v-model="form.hasAnomaly" />
+        存在异常记录（损坏、遗失、超时等）
+      </label>
+    </div>
     <button class="secondary-button" type="submit">提交评价</button>
   </form>
 </template>

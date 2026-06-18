@@ -48,6 +48,18 @@ export const INITIAL_TOOLS = [
     status: '已借出',
     ownerName: '赵敏',
     shareCount: 18,
+    autoFlowFrozen: false,
+    borrowRequests: [
+      { id: 'br-ladder-1', borrowerName: '张先生', purpose: '更换客厅吸顶灯', contact: '13900005555', createdAt: '2026-06-17', status: 'pending' }
+    ],
+    activeBorrow: {
+      requestId: 'br-ladder-active',
+      borrowerName: '李先生',
+      purpose: '安装窗帘杆',
+      contact: '微信 li-home',
+      startedAt: '2026-06-15'
+    },
+    notifications: [],
     borrowerReviews: [],
     ownerReviews: [
       { id: 'or-3', rating: 5, text: '梯子很稳，搬运也方便。', reviewer: '周阿姨', createdAt: '2026-04-20' },

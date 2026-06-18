@@ -16,6 +16,10 @@ const {
   addTool,
   updateStatus,
   addReview,
+  requestBorrow,
+  approveBorrowRequest,
+  rejectBorrowRequest,
+  clearNotification,
   clearFilters,
   restoreDemoData
 } = useToolBoard();
@@ -23,6 +27,31 @@ const {
 function handleReview(target, review) {
   if (!selectedTool.value) return;
   addReview(selectedTool.value.id, target, review);
+}
+
+function handleRequestBorrow(borrowerInfo) {
+  if (!selectedTool.value) return;
+  requestBorrow(selectedTool.value.id, borrowerInfo);
+}
+
+function handleApproveRequest(requestId) {
+  if (!selectedTool.value) return;
+  approveBorrowRequest(selectedTool.value.id, requestId);
+}
+
+function handleRejectRequest(requestId) {
+  if (!selectedTool.value) return;
+  rejectBorrowRequest(selectedTool.value.id, requestId);
+}
+
+function handleClearNotification(notificationId) {
+  if (!selectedTool.value) return;
+  clearNotification(selectedTool.value.id, notificationId);
+}
+
+function handleStatusChange(status) {
+  if (!selectedTool.value) return;
+  updateStatus(selectedTool.value.id, status, true);
 }
 </script>
 
@@ -68,8 +97,12 @@ function handleReview(target, review) {
 
       <ToolDetail
         :tool="selectedTool"
-        @status-change="updateStatus(selectedTool.id, $event)"
+        @status-change="handleStatusChange"
         @review="handleReview"
+        @request-borrow="handleRequestBorrow"
+        @approve-request="handleApproveRequest"
+        @reject-request="handleRejectRequest"
+        @clear-notification="handleClearNotification"
       />
     </section>
   </main>
